@@ -1,0 +1,100 @@
+{
+  "integration_tests": {
+    "description": "Integration tests for SecureLab M3 exploit modules",
+    "version": "1.0.0",
+    "created": "2024-01-15",
+    "test_categories": {
+      "web_exploits": {
+        "file": "test_web_exploits.py",
+        "description": "Integration tests for web exploitation modules",
+        "test_classes": [
+          "ReflectedXSSIntegrationTests",
+          "SQLInjectionIntegrationTests", 
+          "FileUploadIntegrationTests",
+          "CSRFIntegrationTests",
+          "WebExploitWorkflowTests"
+        ],
+        "coverage": [
+          "XSS detection workflows",
+          "SQL injection testing",
+          "File upload vulnerability testing",
+          "CSRF bypass testing",
+          "Multi-exploit workflows",
+          "Payload generation integration",
+          "HTTP session management",
+          "Error handling"
+        ]
+      },
+      "network_exploits": {
+        "file": "test_network_exploits.py",
+        "description": "Integration tests for network exploitation modules",
+        "test_classes": [
+          "PortScannerIntegrationTests",
+          "ServiceEnumerationIntegrationTests",
+          "ProtocolFuzzingIntegrationTests", 
+          "NetworkExploitWorkflowTests"
+        ],
+        "coverage": [
+          "Port scanning workflows",
+          "Service detection workflows",
+          "Protocol fuzzing workflows",
+          "Network reconnaissance",
+          "Concurrent scanning",
+          "Socket operations",
+          "Banner grabbing",
+          "Thread safety"
+        ]
+      },
+      "system_exploits": {
+        "file": "test_system_exploits.py",
+        "description": "Integration tests for system exploitation modules",
+        "test_classes": [
+          "PrivilegeEscalationIntegrationTests",
+          "PersistenceIntegrationTests",
+          "LateralMovementIntegrationTests",
+          "SystemExploitWorkflowTests"
+        ],
+        "coverage": [
+          "Privilege escalation analysis",
+          "SUID binary enumeration", 
+          "Sudo configuration analysis",
+          "Persistence mechanism detection",
+          "Lateral movement analysis",
+          "SSH key discovery",
+          "File system traversal",
+          "Process execution"
+        ]
+      }
+    },
+    "mock_infrastructure": {
+      "MockResponse": "HTTP response simulation for web tests",
+      "MockSocket": "Network socket simulation for network tests", 
+      "MockFileSystem": "File system simulation for system tests",
+      "MockProcess": "Process execution simulation"
+    },
+    "test_scenarios": [
+      "End-to-end exploitation workflows",
+      "Module integration testing",
+      "Concurrent operation safety",
+      "Error handling and recovery",
+      "Payload generation and encoding",
+      "Evidence collection workflows",
+      "Resource cleanup verification"
+    ],
+    "safety_features": [
+      "All external dependencies mocked",
+      "No real network connections",
+      "No actual file system modifications", 
+      "No real process execution",
+      "Inert test payloads only",
+      "Deterministic test results"
+    ],
+    "execution": {
+      "runner_script": "run_integration_tests.py",
+      "individual_files": "python -m unittest test_*.py",
+      "categories": "python run_integration_tests.py --category [web|network|system]",
+      "verbose_mode": "python run_integration_tests.py --verbose",
+      "debug_mode": "python run_integration_tests.py --debug"
+    }
+  }
+}
