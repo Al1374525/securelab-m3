@@ -1,0 +1,26 @@
+# SecureLab Milestone 3 - Production Requirements
+# Dependencies for production deployment
+
+-r base.txt
+
+# Production web server
+gunicorn>=20.1.0
+
+# Database drivers
+psycopg2-binary>=2.9.0  # PostgreSQL
+pymysql>=1.0.0         # MySQL
+
+# Monitoring and logging
+sentry-sdk>=1.9.0
+prometheus-client>=0.14.0
+
+# Security enhancements
+pyotp>=2.6.0           # Two-factor authentication
+argon2-cffi>=21.3.0    # Password hashing
+
+# Performance optimization
+redis>=4.3.0           # Caching
+celery>=5.2.0          # Task queue
+
+# Deployment
+supervisor>=4.2.0      # Process management

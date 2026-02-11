@@ -1,0 +1,431 @@
+# SecureLab Milestone 3 - Git Ignore File
+# Security-focused .gitignore for security research framework
+
+# =======================
+# SECURITY-SENSITIVE FILES
+# =======================
+
+# Credentials and secrets
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.csr
+*.der
+*_rsa
+*_dsa
+*_ecdsa
+*_ed25519
+.env
+.env.*
+!.env.example
+*.secret
+secrets.txt
+credentials.txt
+passwords.txt
+api_keys.txt
+
+# Configuration files with sensitive data
+config/production.json
+config/prod.json
+config/secrets.json
+config/local.json
+config/private.json
+config/*.secret
+config/*_secrets.*
+
+# Database files and backups
+*.db
+*.sqlite
+*.sqlite3
+*.db3
+backups/
+*.sql.gz
+*.dump
+*.bak
+
+# =======================
+# EVIDENCE AND RESULTS
+# =======================
+
+# Exploit evidence and screenshots
+evidence/
+screenshots/
+captures/
+*.pcap
+*.pcapng
+reports/generated/
+logs/*.log
+logs/*.txt
+
+# Target-specific data
+targets/
+scanned_data/
+vulnerability_data/
+exploit_results/
+
+# Temporary test data
+test_data/
+temp_files/
+tmp/
+
+# =======================
+# PYTHON FILES
+# =======================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+test-results/
+test-reports/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# =======================
+# SYSTEM FILES
+# =======================
+
+# MacOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.tmp
+*.temp
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =======================
+# IDE AND EDITOR FILES
+# =======================
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Sessionx.vim
+.netrwhist
+*~
+tags
+[._]*.un~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# =======================
+# DEVELOPMENT TOOLS
+# =======================
+
+# Node.js (if used for tooling)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+*.tar.gz
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Kubernetes
+*.kubeconfig
+kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# =======================
+# SECURITY TOOLS
+# =======================
+
+# Burp Suite
+*.burp
+burp_*.tmp
+
+# Metasploit
+.msf4/
+.msf_history
+
+# Nmap results
+*.nmap
+*.gnmap
+*.xml
+
+# Wireshark
+*.pcap
+*.pcapng
+
+# OWASP ZAP
+zap_*.session
+
+# Nikto
+nikto_*.txt
+
+# =======================
+# LOGS AND MONITORING
+# =======================
+
+# Log files
+*.log
+*.log.*
+logs/
+log/
+
+# Monitoring and metrics
+*.rrd
+grafana_data/
+prometheus_data/
+
+# =======================
+# MISCELLANEOUS
+# =======================
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+*.swp
+*.swo
+
+# Archive files
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Large files and media
+*.mov
+*.mp4
+*.mp3
+*.avi
+*.mkv
+*.flv
+*.wmv
+
+# Generated documentation
+docs/_build/
+docs/build/
+
+# Local development files
+local/
+scratch/
+playground/
+
+# =======================
+# PROJECT-SPECIFIC
+# =======================
+
+# SecureLab specific ignores
+payloads/custom/
+targets/custom/
+reports/generated/*/
+evidence/*/
+logs/application.log
+logs/security.log
+logs/audit.log
+logs/errors.log
+
+# Custom exploit modules (if not ready for commit)
+exploits/*/custom_*
+exploits/experimental/
+
+# Test artifacts
+test_artifacts/
+test_evidence/
+mock_responses/
+
+# Performance profiling
+*.prof
+profiling_results/
+
+# =======================
+# KEEP IMPORTANT FILES
+# =======================
+
+# Force include important files even if they match patterns above
+!requirements/*.txt
+!config/*.example
+!docs/*.md
+!.github/
+!LICENSE
+!README.md
+!SECURITY.md
+
+# Example configuration files
+!config/development.json.example
+!config/testing.json.example
+!.env.example

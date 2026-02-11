@@ -1,0 +1,84 @@
+{
+  "description": "Web application target configurations",
+  "version": "1.0.0",
+  "targets": {
+    "example_vulnerable_app": {
+      "name": "Example Vulnerable Application",
+      "base_url": "http://testphp.vulnweb.com",
+      "description": "Public vulnerable web application for testing",
+      "target_type": "web",
+      "authentication": {
+        "type": "none",
+        "required": false
+      },
+      "endpoints": {
+        "login": "/userinfo.php",
+        "search": "/search.php",
+        "comment": "/comment.php"
+      },
+      "known_vulnerabilities": [
+        "SQL Injection",
+        "Cross-Site Scripting",
+        "Insecure Direct Object Reference"
+      ],
+      "test_parameters": {
+        "injection_points": ["id", "name", "comment", "search"],
+        "file_upload_endpoints": [],
+        "form_endpoints": ["/userinfo.php", "/comment.php"]
+      },
+      "security_settings": {
+        "rate_limit_delay": 2.0,
+        "max_concurrent_requests": 3,
+        "respect_robots_txt": true
+      }
+    },
+    "local_test_environment": {
+      "name": "Local Test Environment",
+      "base_url": "http://localhost:8080",
+      "description": "Local development/testing environment",
+      "target_type": "web",
+      "authentication": {
+        "type": "basic",
+        "username": "test",
+        "password": "test123",
+        "required": false
+      },
+      "endpoints": {
+        "admin": "/admin",
+        "api": "/api/v1",
+        "upload": "/upload"
+      },
+      "test_parameters": {
+        "injection_points": ["id", "user", "search", "file"],
+        "file_upload_endpoints": ["/upload"],
+        "form_endpoints": ["/login", "/register", "/contact"]
+      },
+      "security_settings": {
+        "rate_limit_delay": 0.5,
+        "max_concurrent_requests": 10,
+        "respect_robots_txt": false
+      }
+    }
+  },
+  "default_settings": {
+    "timeout": 30,
+    "user_agent": "SecureLab-M3/1.0 (Security Research)",
+    "verify_ssl": false,
+    "follow_redirects": true,
+    "max_redirects": 5,
+    "headers": {
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.5",
+      "Accept-Encoding": "gzip, deflate",
+      "Connection": "close",
+      "Cache-Control": "no-cache"
+    }
+  },
+  "security_guidelines": {
+    "authorization_required": true,
+    "rate_limiting": true,
+    "logging_required": true,
+    "evidence_collection": true,
+    "responsible_disclosure": true
+  }
+}

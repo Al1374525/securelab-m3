@@ -1,0 +1,97 @@
+{
+  "description": "Network target configurations for security testing",
+  "version": "1.0.0",
+  "targets": {
+    "local_network": {
+      "name": "Local Network Range",
+      "network": "192.168.1.0/24",
+      "description": "Local network for testing",
+      "target_type": "network",
+      "scan_settings": {
+        "ping_scan": true,
+        "port_scan": true,
+        "service_detection": true,
+        "os_detection": false
+      },
+      "port_ranges": {
+        "common": [80, 443, 22, 23, 21, 25, 53, 110, 143, 993, 995],
+        "extended": "1-1000",
+        "full": "1-65535"
+      },
+      "security_settings": {
+        "scan_delay": 1.0,
+        "max_concurrent_connections": 50,
+        "connection_timeout": 5,
+        "respect_rate_limits": true
+      }
+    },
+    "test_server": {
+      "name": "Test Server",
+      "host": "192.168.1.100",
+      "description": "Dedicated test server",
+      "target_type": "network",
+      "services": {
+        "ssh": {"port": 22, "version": "OpenSSH 8.0"},
+        "http": {"port": 80, "version": "Apache 2.4"},
+        "https": {"port": 443, "version": "Apache 2.4"},
+        "ftp": {"port": 21, "version": "ProFTPD 1.3"},
+        "mysql": {"port": 3306, "version": "MySQL 8.0"}
+      },
+      "scan_settings": {
+        "ping_scan": true,
+        "port_scan": true,
+        "service_detection": true,
+        "os_detection": true,
+        "script_scan": true
+      },
+      "security_settings": {
+        "scan_delay": 0.5,
+        "max_concurrent_connections": 100,
+        "connection_timeout": 10,
+        "respect_rate_limits": false
+      }
+    }
+  },
+  "scan_profiles": {
+    "stealth": {
+      "description": "Stealth scanning to avoid detection",
+      "timing": "T1",
+      "scan_delay": 2.0,
+      "fragment_packets": true,
+      "decoy_sources": true,
+      "randomize_order": true
+    },
+    "normal": {
+      "description": "Normal scanning speed and detection",
+      "timing": "T3", 
+      "scan_delay": 1.0,
+      "fragment_packets": false,
+      "decoy_sources": false,
+      "randomize_order": false
+    },
+    "aggressive": {
+      "description": "Fast scanning with full detection",
+      "timing": "T4",
+      "scan_delay": 0.1,
+      "fragment_packets": false,
+      "decoy_sources": false,
+      "randomize_order": false
+    }
+  },
+  "default_settings": {
+    "connection_timeout": 5,
+    "read_timeout": 10,
+    "scan_delay": 1.0,
+    "max_concurrent_connections": 50,
+    "retry_attempts": 3,
+    "user_agent": "SecureLab-M3/1.0 (Security Research)"
+  },
+  "security_guidelines": {
+    "authorization_required": true,
+    "network_owner_consent": true,
+    "rate_limiting": true,
+    "logging_required": true,
+    "avoid_dos": true,
+    "responsible_disclosure": true
+  }
+}

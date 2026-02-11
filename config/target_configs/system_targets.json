@@ -1,0 +1,163 @@
+{
+  "description": "System target configurations for security testing",
+  "version": "1.0.0",
+  "targets": {
+    "test_vm_linux": {
+      "name": "Test Linux Virtual Machine",
+      "host": "192.168.1.110",
+      "os": "Linux",
+      "os_version": "Ubuntu 20.04",
+      "description": "Isolated Linux VM for system-level testing",
+      "target_type": "system",
+      "access_methods": {
+        "ssh": {
+          "port": 22,
+          "username": "testuser",
+          "authentication": "key",
+          "key_file": "/path/to/test_key.pem"
+        },
+        "telnet": {
+          "port": 23,
+          "username": "admin",
+          "authentication": "password"
+        }
+      },
+      "test_scenarios": [
+        "privilege_escalation",
+        "file_system_enumeration",
+        "process_enumeration",
+        "network_enumeration",
+        "persistence_mechanisms"
+      ],
+      "security_settings": {
+        "create_snapshots": true,
+        "restore_after_test": true,
+        "isolated_network": true,
+        "monitoring_enabled": true
+      }
+    },
+    "test_vm_windows": {
+      "name": "Test Windows Virtual Machine",
+      "host": "192.168.1.111",
+      "os": "Windows",
+      "os_version": "Windows 10",
+      "description": "Isolated Windows VM for system-level testing",
+      "target_type": "system",
+      "access_methods": {
+        "rdp": {
+          "port": 3389,
+          "username": "testuser",
+          "authentication": "password"
+        },
+        "winrm": {
+          "port": 5985,
+          "username": "admin",
+          "authentication": "ntlm"
+        },
+        "smb": {
+          "port": 445,
+          "username": "guest",
+          "authentication": "anonymous"
+        }
+      },
+      "test_scenarios": [
+        "privilege_escalation",
+        "registry_enumeration", 
+        "service_enumeration",
+        "user_enumeration",
+        "persistence_mechanisms",
+        "lateral_movement"
+      ],
+      "security_settings": {
+        "create_snapshots": true,
+        "restore_after_test": true,
+        "isolated_network": true,
+        "monitoring_enabled": true
+      }
+    }
+  },
+  "testing_frameworks": {
+    "linux": {
+      "privilege_escalation": [
+        "sudo_misconfigurations",
+        "suid_binaries",
+        "kernel_exploits",
+        "cron_jobs",
+        "file_permissions"
+      ],
+      "enumeration": [
+        "system_information",
+        "user_accounts",
+        "network_connections",
+        "running_processes",
+        "installed_software"
+      ],
+      "persistence": [
+        "cron_jobs",
+        "systemd_services",
+        "bashrc_modification",
+        "ssh_keys",
+        "library_hijacking"
+      ]
+    },
+    "windows": {
+      "privilege_escalation": [
+        "unquoted_service_paths",
+        "service_permissions",
+        "registry_permissions",
+        "dll_hijacking",
+        "token_impersonation"
+      ],
+      "enumeration": [
+        "system_information",
+        "user_accounts",
+        "group_memberships",
+        "running_processes",
+        "installed_software",
+        "registry_keys"
+      ],
+      "persistence": [
+        "registry_keys",
+        "scheduled_tasks",
+        "service_creation",
+        "dll_hijacking",
+        "wmi_events"
+      ],
+      "lateral_movement": [
+        "pass_the_hash",
+        "kerberoasting",
+        "golden_ticket",
+        "silver_ticket",
+        "dcom_execution"
+      ]
+    }
+  },
+  "default_settings": {
+    "connection_timeout": 30,
+    "command_timeout": 60,
+    "max_attempts": 3,
+    "retry_delay": 5,
+    "create_evidence": true,
+    "cleanup_after_test": true
+  },
+  "security_guidelines": {
+    "isolated_environment_required": true,
+    "authorization_required": true,
+    "snapshot_before_testing": true,
+    "restore_after_testing": true,
+    "monitor_all_activities": true,
+    "no_production_systems": true,
+    "responsible_disclosure": true
+  },
+  "compliance_frameworks": {
+    "penetration_testing": [
+      "OWASP Testing Guide",
+      "PTES (Penetration Testing Execution Standard)",
+      "NIST SP 800-115"
+    ],
+    "red_team": [
+      "MITRE ATT&CK Framework",
+      "NIST Cybersecurity Framework"
+    ]
+  }
+}
