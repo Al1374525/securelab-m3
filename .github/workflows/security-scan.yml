@@ -1,0 +1,234 @@
+# SecureLab Milestone 3 — Security Scanning Pipeline
+#
+# Dedicated security analysis workflow that runs:
+#   1. Bandit   — Python static security analysis (SARIF + JSON output)
+#   2. Safety   — Dependency vulnerability checking
+#   3. Trivy    — Filesystem vulnerability & misconfiguration scanning (SARIF)
+#
+# Runs on every push/PR to main and on a weekly schedule so we catch
+# newly-disclosed CVEs even when the code hasn't changed.
+
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly Monday 06:00 UTC — catch new CVEs in dependencies
+    - cron: "0 6 * * 1"
+  workflow_dispatch: # allow manual trigger
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write   # needed for SARIF upload to GitHub Security tab
+
+jobs:
+  # ── Bandit — Python static security analysis ────────────────────────
+  bandit:
+    name: Bandit (Python SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install bandit
+        run: pip install "bandit[sarif]>=1.7.5"
+
+      - name: Run bandit (SARIF)
+        # Generate SARIF for GitHub Security tab.
+        # This is an educational security framework, so many intentional
+        # findings are expected — we capture everything but only fail on
+        # HIGH-confidence HIGH-severity issues (step below).
+        run: |
+          bandit -r exploits/ config/ \
+            --format sarif \
+            --output bandit-results.sarif \
+            -ll \
+            --severity-level medium \
+            || true
+
+      - name: Run bandit (JSON report)
+        run: |
+          bandit -r exploits/ config/ \
+            --format json \
+            --output bandit-results.json \
+            -ll \
+            || true
+
+      - name: Fail on high-severity findings
+        # Educational framework allowance: medium/low pass through,
+        # but genuinely dangerous patterns must be fixed.
+        run: |
+          bandit -r exploits/ config/ \
+            --severity-level high \
+            --confidence-level high \
+            --exit-zero-if-skipped \
+            --quiet
+
+      - name: Upload bandit SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: bandit-results.sarif
+          category: bandit
+        continue-on-error: true   # graceful if Security tab disabled
+
+      - name: Upload bandit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-results
+          path: |
+            bandit-results.sarif
+            bandit-results.json
+          retention-days: 30
+
+  # ── Safety — Dependency vulnerability checking ──────────────────────
+  safety:
+    name: Safety (Dependency CVEs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies + safety
+        run: |
+          python -m pip install --upgrade pip
+          pip install safety
+          # Install project deps so safety scans the full resolved set
+          pip install -r requirements/base.txt
+
+      - name: Run safety check (full report)
+        # Generate a detailed JSON report for the artifact.
+        # --continue-on-error so we still upload even with vulns found.
+        run: |
+          safety check \
+            --output json \
+            --save-json safety-results.json \
+            || true
+
+      - name: Run safety check (text summary)
+        # Human-readable summary in the workflow log
+        run: |
+          safety check --output text || true
+
+      - name: Run safety check (requirements files)
+        # Also scan the pinned requirement files directly
+        run: |
+          for req in requirements/base.txt requirements/prod.txt; do
+            if [ -f "$req" ]; then
+              echo "=== Scanning $req ==="
+              safety check -r "$req" --output text || true
+            fi
+          done
+
+      - name: Upload safety report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: safety-results
+          path: safety-results.json
+          retention-days: 30
+
+  # ── Trivy — Filesystem vulnerability & misconfig scanning ───────────
+  trivy:
+    name: Trivy (FS scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-results.sarif
+          severity: CRITICAL,HIGH,MEDIUM
+          exit-code: "0"          # don't fail — capture everything
+          ignore-unfixed: true
+
+      - name: Run Trivy (table — log output)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Run Trivy (JSON report)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: json
+          output: trivy-results.json
+          severity: CRITICAL,HIGH,MEDIUM
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Fail on critical vulnerabilities
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"          # fail the job on unresolved criticals
+
+      - name: Upload Trivy SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy
+        continue-on-error: true
+
+      - name: Upload Trivy artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-results
+          path: |
+            trivy-results.sarif
+            trivy-results.json
+          retention-days: 30
+
+  # ── Summary gate ────────────────────────────────────────────────────
+  security-gate:
+    name: Security gate
+    needs: [bandit, safety, trivy]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check scan results
+        run: |
+          echo "=== Security Scan Summary ==="
+          echo "Bandit:  ${{ needs.bandit.result }}"
+          echo "Safety:  ${{ needs.safety.result }}"
+          echo "Trivy:   ${{ needs.trivy.result }}"
+          echo "============================="
+
+          # Fail the gate if any scanner hard-failed
+          if [[ "${{ needs.bandit.result }}" == "failure" ]] || \
+             [[ "${{ needs.trivy.result }}" == "failure" ]]; then
+            echo "::error::Security gate FAILED — see individual scan jobs above."
+            exit 1
+          fi
+
+          echo "Security gate passed."
